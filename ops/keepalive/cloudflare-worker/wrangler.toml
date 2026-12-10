@@ -1,0 +1,16 @@
+# 保活 Worker 的部署配置。用法见 ../README.md「方案 B」。
+name = "redblack-supabase-keepalive"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 每天 UTC 19:00（北京 03:00）打一次。免费项目 7 天没请求才暂停，一天一次绰绰有余。
+[triggers]
+crons = ["0 19 * * *"]
+
+[vars]
+SUPABASE_URL = "https://uscbzksprwxsgosyhmwc.supabase.co"
+SUPABASE_TABLE = "reviews"
+
+# SUPABASE_KEY 不要写在这里（会被提交进仓库）：用
+#   npx wrangler secret put SUPABASE_KEY
+# 写入，值就是 assets/js/config.js 里的 anonKey。
