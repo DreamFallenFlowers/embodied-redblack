@@ -110,3 +110,16 @@ Register-ScheduledTask -TaskName "supabase-keepalive-redblack" -Action $action -
 | `HTTP 540` / `project is paused` | 已经暂停了，去 Dashboard 点 `Restore project`，恢复后再由探针接手 |
 | 定时任务突然不跑了 | cron-job.org 需要定期确认 job；GitHub Actions 的 cron 在公开仓库 60 天无提交后会被禁用，所以没用它 |
 | 想彻底不用保活 | 升级 Supabase Pro（$25/月）不会暂停；或者把提交入口改成 GitHub Issues（`scripts/auto-publish.mjs` 已有那条链路），代价是必须登录 GitHub，匿名提交没了 |
+
+## 本机 git 推送的两个坑（已修好，换机器要重做）
+
+这台机器只能经代理出网，而 git 既不读系统代理、`manager` 这个 helper 别名在 git 里又解析不出
+密码，表现就是 `could not read Username for 'https://github.com'`。本仓库的本地配置已经改成：
+
+```powershell
+git config http.proxy http://127.0.0.1:12450
+git config credential.helper "!'/c/Program Files/Git/mingw64/bin/git-credential-manager.exe'"
+```
+
+`http.proxy` 只在代理开着时有效，端口变了要跟着改（`git config --unset http.proxy` 可撤掉）；
+`credential.helper` 用单引号包住带空格的路径，GCM 才能正常返回 token。
