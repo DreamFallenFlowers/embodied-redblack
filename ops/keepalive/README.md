@@ -84,10 +84,27 @@ npx wrangler deploy
 
 ## 方案 C：本机 Windows 计划任务（仅作兜底）
 
-电脑开机才有用，笔记本合盖 / 关机就断，不适合当唯一方案。仅当临时救急：
+电脑开机才有用，笔记本合盖 / 关机就断，不能当唯一方案。**本机已经注册好了**：
+
+| 项 | 值 |
+| --- | --- |
+| 任务名 | `supabase-keepalive-redblack` |
+| 触发 | 每天 03:00 + 每次登录后 2 分钟（两个触发器互补） |
+| 执行 | `C:\Program Files\nodejs\node.exe "<repo>\ops\keepalive\ping.mjs" --quiet` |
+| 设置 | 错过就补跑、电池上照样跑、隐藏窗口、不并发、超时 10 分钟 |
+
+电脑一旦开机（或当天醒着），最迟几分钟内就会重置一次计时器。验证 / 卸载：
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute "node" `
+Get-ScheduledTaskInfo -TaskName supabase-keepalive-redblack   # LastTaskResult = 0 即成功
+Start-ScheduledTask -TaskName supabase-keepalive-redblack     # 立刻手动跑一次
+Unregister-ScheduledTask -TaskName supabase-keepalive-redblack  # 不想要了就删掉
+```
+
+换机器 / 重装后的注册命令：
+
+```powershell
+$action  = New-ScheduledTaskAction -Execute "C:\Program Files\nodejs\node.exe" `
   -Argument '"C:\Users\镜花水月\Documents\deepseek-harness\default-workspace\embodied-redblack\ops\keepalive\ping.mjs" --quiet'
 $trigger = New-ScheduledTaskTrigger -Daily -At 03:00
 Register-ScheduledTask -TaskName "supabase-keepalive-redblack" -Action $action -Trigger $trigger -Description "重置 Supabase 免费项目 7 天不活跃计时器"
